@@ -167,9 +167,111 @@ function onFull() {
   leaveCall(true);
 }
 
+let msgQueue = Promise.resolve();
+
+async function handleMessage(raw) {
+  if (raw === "full") {
+    onFull();
+    return;
+  }
+  if (raw === "invalid-path") {
+    leaveCall(false, "Invalid signaling endpoint.");
+    return;
+  }
+
+  let msg;
+  try {
+    msg = JSON.parse(raw);
+  } catch (err) {
+    console.warn("Ignored non-JSON signaling message:", raw);
+    return;
+  }
+
+  if (msg.type === "welcome") {
+    await onWelcome(msg);
+  } else if (msg.type === "peer-joined") {
+    setStatus("Participant joined. Connecting...");
+  } else if (msg.type === "offer") {
+    await onOffer(msg);
+  } else if (msg.type === "answer") {
+    await onAnswer(msg);
+  } else if (msg.type === "candidate") {
+    await onCandidate(msg);
+  } else if (msg.type === "peer-left") {
+    closePeer(msg.peerId);
+    delete labels[msg.peerId];
+    setStatus("A participant left the call.");
+  }
+}
+
 async function joinCall() {
   roomFull = false;
   joinBtn.disabled = true;
+  setStatus("Requesting camera and microphone...");
 
   try {
-    localStream = await
+    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    const localTile = getOrCreateTile("local", "You");
+    localTile.querySelector("video").srcObject = localStream;
+
+    const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(`${wsProtocol}//${location.host}/signal`);
+
+    ws.onopen = () => {
+      leaveBtn.disabled = false;
+      setStatus("Connected to signaling server...");
+    };
+
+    ws.onmessage = (event) => {
+      msgQueue = msgQueue
+        .then(() => handleMessage(event.data))
+        .catch((err) => {
+          console.error("Signaling error:", err);
+        });
+    };
+
+    ws.onerror = () => {
+      setStatus("Could not connect to the signaling server.");
+    };
+
+    ws.onclose = () => {
+      if (!roomFull) {
+        leaveCall(false, "Disconnected from signaling server.");
+      }
+    };
+  } catch (err) {
+    console.error("Failed to join call:", err);
+    leaveCall(false, "Could not access camera or microphone.");
+  }
+}
+
+function leaveCall(keepStatus = false, statusText = "You left the call.") {
+  if (ws) {
+    ws.onclose = null;
+    ws.close();
+    ws = null;
+  }
+
+  Object.keys(peers).forEach((id) => closePeer(id));
+  Object.keys(labels).forEach((id) => delete labels[id]);
+  memberCount = 1;
+  myId = null;
+
+  if (localStream) {
+    localStream.getTracks().forEach((track) => track.stop());
+    localStream = null;
+  }
+
+  removeTile("local");
+  joinBtn.disabled = false;
+  leaveBtn.disabled = true;
+
+  if (!keepStatus) {
+    setStatus(statusText);
+  }
+}
+
+joinBtn.addEventListener("click", joinCall);
+leaveBtn.addEventListener("click", () => leaveCall(false, "You left the call."));
+window.addEventListener("beforeunload", () => leaveCall(true));
+updateCounter();
