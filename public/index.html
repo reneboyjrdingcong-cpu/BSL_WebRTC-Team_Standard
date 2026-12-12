@@ -4,32 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WebRTC video call</title>
-  <style>
-    :root { font-family: system-ui, sans-serif; color: #172033; background: #f2f5fa; }
-    body { max-width: 70rem; margin: auto; padding: 1.5rem; }
-    h1 { margin-bottom: .3rem; }
-    p { color: #526179; }
-    .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
-    figure { margin: 0; background: #172033; border-radius: .75rem; overflow: hidden; }
-    video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #111827; }
-    figcaption { color: white; padding: .7rem 1rem; }
-    .controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
-    button { padding: .75rem 1.2rem; border: 0; border-radius: .5rem; font: inherit; font-weight: 600; cursor: pointer; }
-    #join { background: #1d4ed8; color: white; }
-    #leave { background: #dbe3ee; color: #172033; }
-    button:disabled { opacity: .5; cursor: default; }
-    #status { min-height: 1.5em; }
-  </style>
+ <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Video call</h1>
-  <p>Two people can join this call. Allow camera and microphone access when prompted.</p>
-  <div id="videos" class="videos"></div>
-  <div class="controls">
-    <button id="join" type="button">Join call</button>
-    <button id="leave" type="button" disabled>Leave call</button>
+<header>
+  <div>
+    <h1>ConnectMeet</h1>
+    <p>Group Video Conference</p>
   </div>
-  <p id="status" role="status">Ready to join.</p>
+  <div>
+    <p id="status" role="status">Ready to join.</p>
+    <span id="participant-count">Active Participants: 0 / 5</span>
+  </div>
+</header>
+<div class="videos" id="videos"></div>
+<div class="controls">
+  <button id="join" type="button">Join Call</button>
+  <button id="mic-btn" type="button" disabled>
+    Mic On
+  </button>
+  <button id="cam-btn" type="button" disabled>
+    Camera On
+  </button>
+  <button id="theme-btn" type="button">
+    Light Mode
+  </button>
+  <button id="leave" type="button" disabled>
+    Leave Call
+  </button>
+</div>
 <script src="webrtc.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
