@@ -1,13 +1,38 @@
 include("lib/http.bzg");
 
+var MAX_PEERS = 5;
 var server = http(443);
-var peer1 = -1;
-var peer2 = -1;
+var peers = [];
+
+function containsStr(haystack, needle) {
+    if (needle.size == 0 || haystack.size < needle.size) {
+        return 0;
+    }
+    var limit = haystack.size - needle.size;
+    for (var i = 0; i <= limit; i = i + 1) {
+        if (substr(haystack, i, needle.size) == needle) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+function isPeerActive(id) {
+    for (var i = 0; i < peers.size; i = i + 1) {
+        if (peers[i] == id) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 server.get = function (path, request) {
-    if (path == "/") {
+    if (path == "/" || path == "/index.html") {
         server.addHeader("Cache-Control: no-store");
         server.sendFile("public/index.html");
+    } else if (path.size > 1 && containsStr(path, "..") == 0 && fileSize("public" + path) > 0) {
+        server.addHeader("Cache-Control: no-store");
+        server.sendFile("public" + path);
     } else {
         server.sendResponse("Not found", "text/plain", 404);
     }
@@ -16,41 +41,90 @@ server.get = function (path, request) {
 server.onConnect = function (clientId, path) {
     if (path != "/signal") {
         server.send(clientId, "invalid-path");
-    } else if (peer1 == -1) {
-        peer1 = clientId;
-        if (peer2 == -1) {
-            server.send(peer1, "waiting");
-        } else {
-            server.send(peer1, "ready");
-            server.send(peer2, "offer");
-        }
-    } else if (peer2 == -1) {
-        peer2 = clientId;
-        server.send(peer2, "ready");
-        server.send(peer1, "offer");
-    } else {
-        server.send(clientId, "full");
+        return;
     }
+    if (peers.size >= MAX_PEERS) {
+        server.send(clientId, "full");
+        return;
+    }
+
+    var existingPeers = [];
+    for (var i = 0; i < peers.size; i = i + 1) {
+        existingPeers[existingPeers.size] = peers[i];
+    }
+
+    server.send(clientId, stringifyJSON({
+        "type": "welcome",
+        "peerId": clientId,
+        "peers": existingPeers,
+        "maxPeers": MAX_PEERS
+    }));
+
+    var joinedMsg = stringifyJSON({
+        "type": "peer-joined",
+        "peerId": clientId
+    });
+    for (var j = 0; j < existingPeers.size; j = j + 1) {
+        server.send(existingPeers[j], joinedMsg);
+    }
+
+    peers[peers.size] = clientId;
 };
 
 server.onData = function (message, clientId) {
-    if (clientId == peer1 && peer2 != -1) {
-        server.send(peer2, message);
-    } else if (clientId == peer2 && peer1 != -1) {
-        server.send(peer1, message);
+    if (isPeerActive(clientId) == 0) {
+        return;
+    }
+
+    var msg = parseJSON(message);
+    if (msg.type != "object") {
+        return;
+    }
+
+    var msgType = msg["type"];
+    msg["from"] = clientId;
+
+    if (msgType == "offer" || msgType == "answer" || msgType == "candidate" || msgType == "direct") {
+        var rawTo = msg["to"];
+        var targetId = -1;
+        if (rawTo.type == "number") {
+            targetId = rawTo;
+        } else if (rawTo.type == "string") {
+            targetId = parseInt(rawTo);
+        }
+
+        if (targetId != -1 && targetId != clientId && isPeerActive(targetId) == 1) {
+            server.send(targetId, stringifyJSON(msg));
+        }
+    } else if (msgType == "chat" || msgType == "media-state" || msgType == "profile") {
+        var broadcastPayload = stringifyJSON(msg);
+        for (var i = 0; i < peers.size; i = i + 1) {
+            if (peers[i] != clientId) {
+                server.send(peers[i], broadcastPayload);
+            }
+        }
     }
 };
 
 server.onDisconnect = function (clientId) {
-    if (clientId == peer1) {
-        peer1 = -1;
-        if (peer2 != -1) {
-            server.send(peer2, "peer-left");
+    var wasActive = 0;
+    var nextPeers = [];
+    for (var i = 0; i < peers.size; i = i + 1) {
+        if (peers[i] == clientId) {
+            wasActive = 1;
+        } else {
+            nextPeers[nextPeers.size] = peers[i];
         }
-    } else if (clientId == peer2) {
-        peer2 = -1;
-        if (peer1 != -1) {
-            server.send(peer1, "peer-left");
+    }
+    peers = nextPeers;
+
+    if (wasActive == 1) {
+        var leftMsg = stringifyJSON({
+            "type": "peer-left",
+            "peerId": clientId
+        });
+        for (var j = 0; j < peers.size; j = j + 1) {
+            server.send(peers[j], leftMsg);
         }
     }
 };
@@ -58,6 +132,6 @@ server.onDisconnect = function (clientId) {
 if (server.enableTLS("cert/cert.pem", "cert/key.pem") == -1) {
     print("TLS setup failed; the WebRTC server was not started.");
 } else {
-    print("WebRTC example listening on https://localhost");
+    print("WebRTC server listening on https://localhost (max 5 participants)");
     server.run();
 }
