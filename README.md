@@ -1,13 +1,212 @@
-# BSL_WebRTC
-Web RTC using BSL
+# BSL WebRTC – Team Standard
 
-``` bash
-# install all dependencies
-bzg install
+Multi-Participant WebRTC and WebSocket Video Calling Application
+using Bonezegei Scripting Language (BSL) v1.3.4.
 
-# run the app
-bzg run
+## 1. Project Overview and Group Members
 
-# open
-https://localhost 
+### 1.1 Project Overview
+
+This project aims to develop a multi-participant video calling
+application using Bonezegei Scripting Language (BSL) v1.3.4,
+WebRTC, and WebSocket technology. The application is designed
+to support up to five simultaneous participants without
+requiring user registration or authentication.
+
+The project extends the original BSL_WebRTC starter repository
+by improving WebSocket signaling, implementing multi-peer
+WebRTC connections, enhancing security configuration, and
+redesigning the user interface.
+
+### 1.2 Group Members and Contributions
+
+| Member | GitHub Username | Assigned Contribution |
+|---|---|---|
+| Rene | reneboyjrdingcong-cpu | Repository management and backend WebSocket signaling |
+| Laurence | johnlaurencet06 | Frontend multi-peer WebRTC implementation |
+| Andam | lujain-andam | UI/UX redesign and media controls |
+| Mayann | icmatM | Security configuration, setup documentation, and terminal logs |
+| Abby | To be updated | Application screenshots, documentation, and video demonstration |
+
+### 1.3 Technologies Used
+
+- Bonezegei Scripting Language (BSL) v1.3.4
+- WebRTC
+- WebSocket
+- HTML
+- CSS
+- JavaScript
+- OpenSSL
+- Git and GitHub
+
+## 2. Setup and Installation Guide
+
+### 2.1 Prerequisites
+
+Ensure that the following tools are installed:
+
+- Bonezegei Scripting Language v1.3.4
+- Git
+- OpenSSL
+- A modern web browser with WebRTC support
+
+### 2.2 Install and Verify BSL
+
+Uninstall any previous version of Bonezegei Scripting Language.
+Install BSL v1.3.4 through the Microsoft Store.
+
+Verify the installed version using:
+
+```powershell
+bonezegei --version
 ```
+
+### 2.3 Clone the Repository
+
+Open a terminal and execute the following commands:
+
+```bash
+git clone https://github.com/reneboyjrdingcong-cpu/BSL_WebRTC-Team_Standard.git
+cd BSL_WebRTC-Team_Standard
+```
+
+### 2.4 Security Configuration
+
+The `.gitignore` file is configured to exclude local SSL/TLS
+certificates, private keys, and unnecessary system files.
+
+```gitignore
+# Local SSL/TLS certificates and private keys
+cert/
+*.pem
+*.key
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+```
+
+Previously tracked SSL certificate and private key files
+were removed from the main branch. New certificates and
+private keys must be generated locally and must not be
+committed to the repository.
+
+Previously exposed private keys must not be reused,
+as deleted files may remain accessible in Git history.
+
+### 2.5 Generate Local SSL/TLS Certificates
+
+Create the certificate directory if it does not already exist.
+
+```powershell
+New-Item -ItemType Directory -Force -Path cert
+```
+
+Generate a self-signed SSL certificate and private key using
+OpenSSL.
+
+```bash
+openssl req -x509 -newkey rsa:4096 -keyout cert/key.pem -out cert/cert.pem -sha256 -days 365 -nodes -subj "/CN=localhost"
+```
+
+If OpenSSL is not available in the Windows PATH, use the
+OpenSSL executable included with Git for Windows:
+
+```powershell
+& "C:\Program Files\Git\usr\bin\openssl.exe" req -x509 -newkey rsa:4096 -keyout cert/key.pem -out cert/cert.pem -sha256 -days 365 -nodes -subj "/CN=localhost"
+```
+
+### 2.6 Install Project Dependencies
+
+From the project root directory, execute:
+
+```bash
+bzg install
+```
+
+This command installs the required HTTP package specified
+in the `package.json` file.
+
+### 2.7 Start the Application
+
+Run the application using:
+
+```bash
+bzg run
+```
+
+Once the server starts successfully, open the following
+address in a web browser:
+
+https://localhost
+
+For local development, the browser may display a security
+warning because the application uses a self-signed
+certificate. Verify that the address is localhost and
+proceed if the certificate belongs to your local server.
+
+Allow camera and microphone permissions when prompted.
+
+For testing across multiple devices, participants must
+access the same reachable server rather than their own
+localhost address.
+
+## 3. WebRTC and WebSocket Implementation and UI Redesign
+
+*To be completed by the assigned contributor.*
+
+## 4. Terminal Output Logs
+
+The following terminal outputs were collected during
+the installation and execution of the application.
+
+### 4.1 BSL Version Verification
+
+```text
+> bonezegei --version
+Bonezegei Script Interpreter v1.3.4
+Author: Jofel A. Batutay (Bonezegei)
+Build Version: v1.3.4a (New Repo)
+Platform: Windows
+```
+
+The output confirms that the required BSL version 1.3.4
+is installed.
+
+### 4.2 Dependency Installation
+
+```text
+> bzg install
+Reading dependencies from package.json...
+  Installed   'http' for arch=x86
+```
+
+The output confirms that the required HTTP package was
+successfully installed.
+
+### 4.3 Server Execution
+
+```text
+> bzg run
+Running 1 script(s) concurrently...
+[bzg run] Starting 'start': bonezegei app.bzg
+WebRTC server listening on https://localhost (max 5 participants)
+```
+
+The output confirms that the WebRTC server was successfully
+started with a configured maximum capacity of five
+participants.
+
+## 5. Application Screenshots
+
+*To be completed after the live multi-participant video
+call test.*
+
+## Acknowledgment
+
+This project is based on the official BSL_WebRTC starter
+repository provided by the instructor.
+
+- Starter Repository: https://github.com/msuiit-ph/BSL_WebRTC
+- BSL Repository: https://github.com/bonezegei/Bonezegei_Scripting_Language
