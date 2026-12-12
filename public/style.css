@@ -1,0 +1,204 @@
+
+/* Main theme */
+:root {
+  font-family: Arial, sans-serif;
+  color: #f8fafc;
+  background: #0f172a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 1400px;
+  margin: auto;
+  padding: 24px;
+  min-height: 100vh;
+}
+
+/* Header */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 20px;
+  background: #1e293b;
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 26px;
+  color: #60a5fa;
+}
+
+p {
+  color: #94a3b8;
+}
+
+/* Connection status */
+#status {
+  color: #cbd5e1;
+  background: #334155;
+  padding: 10px 16px;
+  border-radius: 20px;
+}
+
+#participant-count {
+  color: #60a5fa;
+  font-weight: bold;
+}
+
+/* Responsive video grid */
+.videos,
+#videos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+/* Video cards */
+figure,
+.video-tile {
+  position: relative;
+  flex: 1 1 30%;
+  max-width: 600px;
+  min-width: min(100%, 280px);
+  margin: 0;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px #00000030;
+}
+
+video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #111827;
+}
+
+figcaption,
+.participant-name {
+  color: white;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+/* Camera-off avatar */
+.avatar {
+  display: none;
+  aspect-ratio: 16 / 9;
+  align-items: center;
+  justify-content: center;
+  background: #334155;
+  color: white;
+  font-size: 48px;
+  font-weight: bold;
+}
+
+.camera-off video {
+  display: none;
+}
+
+.camera-off .avatar {
+  display: flex;
+}
+
+/* Control bar */
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px;
+  background: #1e293b;
+  border-radius: 16px;
+  margin-top: 24px;
+}
+
+/* Buttons */
+button {
+  border: none;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: bold;
+  background: #334155;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.2);
+  transform: translateY(-2px);
+}
+
+#join {
+  background: #2563eb;
+}
+
+#leave {
+  background: #dc2626;
+}
+
+#mic-btn.off,
+#cam-btn.off {
+  background: #dc2626;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Extra feature: Light mode */
+body.light-mode {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+body.light-mode header,
+body.light-mode .controls {
+  background: #e2e8f0;
+}
+
+body.light-mode p {
+  color: #475569;
+}
+
+body.light-mode h1 {
+  color: #2563eb;
+}
+
+/* Mobile responsive layout */
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  header {
+    justify-content: center;
+    text-align: center;
+  }
+
+  figure,
+  .video-tile {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+
+  button {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
