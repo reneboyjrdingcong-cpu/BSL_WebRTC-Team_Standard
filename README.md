@@ -154,7 +154,17 @@ localhost address.
 
 ## 3. WebRTC and WebSocket Implementation and UI Redesign
 
-*To be completed by the assigned contributor.*
+### 3.1 WebSocket Signaling (`app.bzg`)
+
+*Snippet and explanation pending.*
+
+### 3.2 WebRTC Mesh (`public/webrtc.js`)
+
+*Snippet and explanation pending.*
+
+### 3.3 UI Redesign and Media Controls 
+
+*Snippet and explanation pending.*
 
 ## 4. Terminal Output Logs
 
