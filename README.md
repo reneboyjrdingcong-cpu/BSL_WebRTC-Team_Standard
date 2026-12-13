@@ -156,7 +156,26 @@ localhost address.
 
 ### 3.1 WebSocket Signaling (`app.bzg`)
 
-*Snippet and explanation pending.*
+```text
+    if (peers.size >= MAX_PEERS) {
+        server.send(clientId, "full");
+        return;
+    }
+
+    var existingPeers = [];
+    for (var i = 0; i < peers.size; i = i + 1) {
+        existingPeers[existingPeers.size] = peers[i];
+    }
+
+    server.send(clientId, stringifyJSON({
+        "type": "welcome",
+        "peerId": clientId,
+        "peers": existingPeers,
+        "maxPeers": MAX_PEERS
+    }));
+```
+
+When a client connects to `/signal`, `app.bzg` checks whether active connections have reached `MAX_PEERS` (5) and rejects extra clients with `"full"`. Otherwise, it snapshots the current `peers` list, sends a `welcome` message containing the newcomer's assigned `peerId` and existing peers, and notifies active peers of the new arrival (`peer-joined`) before adding the client to `peers`.
 
 ### 3.2 WebRTC Mesh (`public/webrtc.js`)
 
