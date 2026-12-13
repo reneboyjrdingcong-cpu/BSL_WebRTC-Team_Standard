@@ -179,7 +179,28 @@ When a client connects to `/signal`, `app.bzg` checks whether active connections
 
 ### 3.2 WebRTC Mesh (`public/webrtc.js`)
 
-*Snippet and explanation pending.*
+```javascript
+function createPeer(remoteId) {
+  const pc = new RTCPeerConnection(rtcConfig);
+  peers[remoteId] = pc;
+  iceQueues[remoteId] = [];
+
+  localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+
+  pc.onicecandidate = (e) => {
+    if (e.candidate) {
+      send({ type: "candidate", from: myId, to: remoteId, candidate: e.candidate });
+    }
+  };
+
+  pc.ontrack = (e) => {
+    const tile = getOrCreateTile(remoteId, labelFor(remoteId));
+    const video = tile.querySelector("video");
+    if (video.srcObject !== e.streams[0]) video.srcObject = e.streams[0];
+  };
+```
+
+`createPeer` sets up a dedicated `RTCPeerConnection` for each remote participant in the mesh and stores it in `peers` alongside an `iceQueues` buffer. It attaches local audio/video tracks to the connection, forwards discovered ICE candidates to the target peer over WebSockets, and creates or updates that peer's video tile when remote media tracks arrive (`ontrack`).
 
 ### 3.3 UI Redesign and Media Controls 
 
