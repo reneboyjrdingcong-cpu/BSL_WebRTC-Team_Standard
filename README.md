@@ -204,7 +204,24 @@ function createPeer(remoteId) {
 
 ### 3.3 UI Redesign and Media Controls 
 
-*Snippet and explanation pending.*
+```javascript
+  // Microphone mute and unmute
+  micBtn.addEventListener("click", () => {
+    const tracks = getTracks("audio");
+
+    if (!tracks.length) return;
+
+    const enabled = !tracks[0].enabled;
+
+    tracks.forEach(track => {
+      track.enabled = enabled;
+    });
+
+    updateUI();
+  });
+```
+
+UI implementation pairs a responsive flex video grid and light/dark theme styling in `public/style.css` with interactive media and theme controls in `public/ui.js`. This snippet toggles the `enabled` state of live audio tracks when the microphone button is clicked and calls `updateUI()` to refresh the button state, camera-off avatar, and participant counter.
 
 ## 4. Terminal Output Logs
 
