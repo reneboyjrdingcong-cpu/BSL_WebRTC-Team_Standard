@@ -26,7 +26,7 @@ redesigning the user interface.
 | Laurence | johnlaurencet06 | Frontend multi-peer WebRTC implementation |
 | Andam | lujain-andam | UI/UX redesign and media controls |
 | Mayann | icmatM | Security configuration, setup documentation, and terminal logs |
-| Abby | To be updated | Application screenshots, documentation, and video demonstration |
+| Abby | maria_abygail| Application screenshots, documentation, and video demonstration |
 
 ### 1.3 Technologies Used
 
