@@ -1,5 +1,4 @@
-
-// ConnectMeet UI Controls
+// Bunker Net UI Controls
 (() => {
   const micBtn = document.getElementById("mic-btn");
   const camBtn = document.getElementById("cam-btn");
@@ -7,6 +6,7 @@
   const local = document.getElementById("local");
   const localTile = document.getElementById("local-tile");
   const counter = document.getElementById("participant-count");
+  const videosBox = document.getElementById("videos");
 
   // Microphone and camera icons
   const icons = {
@@ -15,16 +15,13 @@
   };
 
   function setButton(button, type, enabled) {
-    const slash = enabled
-      ? ""
-      : '<path d="M2 2l20 20"/>';
-
-    const label = type === "mic" ? "Mic" : "Camera";
+    const slash = enabled ? "" : '<path d="M2 2l20 20"/>';
+    const label = type === "mic" ? "Mic" : "Cam";
 
     button.innerHTML =
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:middle;margin-right:6px">' +
       icons[type] + slash + '</svg>' +
-      label + (enabled ? " On" : " Off");
+      label + (enabled ? " live" : " cut");
 
     button.classList.toggle("off", !enabled);
     button.setAttribute("aria-pressed", String(!enabled));
@@ -33,93 +30,94 @@
   // Get active media tracks
   function getTracks(type) {
     const media = local.srcObject;
-
     if (!media) return [];
-
     return media.getTracks().filter(track =>
-      track.kind === type &&
-      track.readyState === "live"
+      track.kind === type && track.readyState === "live"
     );
   }
 
   // Microphone mute and unmute
   micBtn.addEventListener("click", () => {
     const tracks = getTracks("audio");
-
     if (!tracks.length) return;
-
     const enabled = !tracks[0].enabled;
-
-    tracks.forEach(track => {
-      track.enabled = enabled;
-    });
-
+    tracks.forEach(track => { track.enabled = enabled; });
     updateUI();
   });
 
   // Camera on and off
   camBtn.addEventListener("click", () => {
     const tracks = getTracks("video");
-
     if (!tracks.length) return;
-
     const enabled = !tracks[0].enabled;
-
-    tracks.forEach(track => {
-      track.enabled = enabled;
-    });
-
+    tracks.forEach(track => { track.enabled = enabled; });
     updateUI();
   });
 
-  // Extra feature: Dark and Light mode
+  // Extra feature: Doomsday and Daylight theme
   themeBtn.addEventListener("click", () => {
     const light = document.body.classList.toggle("light-mode");
-
-    themeBtn.textContent = light
-      ? "Dark Mode"
-      : "Light Mode";
-
-    document.documentElement.style.background =
-      light ? "#f1f5f9" : "#0f172a";
+    themeBtn.textContent = light ? "Doomsday mode" : "Daylight mode";
+    document.documentElement.style.background = light ? "#d9cdb8" : "#0b0908";
   });
+
+  // Add corners, name tag, avatar and live marker to any tile
+  // (works for tiles created later by webrtc.js, so Laurence needs no extra markup)
+  function decorate(tile) {
+    if (tile.dataset.decorated) return;
+    tile.dataset.decorated = "1";
+    let html = "";
+    if (!tile.querySelector(".avatar")) html += '<div class="avatar"><span>?</span></div>';
+    html += '<i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>';
+    html += '<div class="rec">Live</div>';
+    if (!tile.querySelector(".name")) html += '<div class="name"></div>';
+    if (tile.id === "local-tile") html += '<div class="muted-ic">Mic cut</div>';
+    tile.insertAdjacentHTML("beforeend", html);
+  }
+
+  function refreshTiles() {
+    const tiles = videosBox.querySelectorAll(".video-tile");
+    tiles.forEach((tile, i) => {
+      decorate(tile);
+      const nameEl = tile.querySelector(".name");
+      const isLocal = tile.id === "local-tile";
+      // keep a custom name if webrtc.js set one via data-name
+      nameEl.textContent = tile.dataset.name ||
+        ("Survivor 0" + (i + 1) + (isLocal ? " (You)" : ""));
+      const av = tile.querySelector(".avatar span");
+      if (av) av.textContent = (nameEl.textContent.trim()[0] || "?").toUpperCase();
+    });
+    videosBox.dataset.count = tiles.length;
+  }
 
   // Update media controls and local avatar
   function updateUI() {
     const audio = getTracks("audio");
     const video = getTracks("video");
-
     const micOn = audio.some(track => track.enabled);
     const camOn = video.some(track => track.enabled);
 
     micBtn.disabled = audio.length === 0;
     camBtn.disabled = video.length === 0;
+    setButton(micBtn, "mic", micOn || audio.length === 0);
+    setButton(camBtn, "cam", camOn || video.length === 0);
 
-    setButton(micBtn, "mic", micOn);
-    setButton(camBtn, "cam", camOn);
+    localTile.classList.toggle("camera-off", video.length > 0 && !camOn);
+    localTile.classList.toggle("mic-off", audio.length > 0 && !micOn);
 
-    localTile.classList.toggle("camera-off", !camOn);
+    refreshTiles();
 
     // Temporary counter based on active video streams
-    const videos = document.querySelectorAll("#videos video");
-
     let count = 0;
-
-    videos.forEach(element => {
+    videosBox.querySelectorAll("video").forEach(element => {
       const media = element.srcObject;
-
-      if (media && media.getTracks().some(track =>
-        track.readyState === "live"
-      )) {
-        count++;
-      }
+      if (media && media.getTracks().some(track => track.readyState === "live")) count++;
     });
-
-    counter.textContent =
-      `Active Participants: ${count} / 5`;
+    counter.textContent = "Active Participants: " + count + " / 5";
   }
 
-  // Refresh the UI automatically
+  // React instantly when tiles are added or removed, plus a safety refresh
+  new MutationObserver(updateUI).observe(videosBox, { childList: true });
   updateUI();
   setInterval(updateUI, 500);
 })();
