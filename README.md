@@ -267,8 +267,39 @@ participants.
 
 ## 5. Application Screenshots
 
-*To be completed after the live multi-participant video
-call test.*
+## 5. Multi-Peer Testing and Live Call Verification
+
+### 5.1 Test Environment and Participants
+* **Date:** December 14, 2026
+* **Signaling & Server:** `app.bzg` running over HTTPS/WSS (`cert/cert.pem`, `cert/key.pem`) with `MAX_PEERS = 5`
+* **Participants (5/5):** Rene, Laurence, Andam, Mayann, and Abby
+
+### 5.2 Verification Scenarios and Results
+
+| Test Case | Expected Behavior | Observed Result | Status |
+| :--- | :--- | :--- | :---: |
+| **5-Member Mesh Connection** | All 5 clients connect via `/signal`, establish peer-to-peer WebRTC audio/video streams, and display `Active Participants: 5 / 5`. | All 5 video tiles rendered simultaneously with live audio/video and accurate counter state. | Pass |
+| **Microphone Mute Toggle** | Clicking the microphone button disables local audio tracks and updates the control button to `Mic Off`. | Audio muted immediately and the button updated to its red `Mic Off` state. | Pass |
+| **Camera Off Avatar Fallback** | Clicking the camera button disables local video tracks, updates the button to `Camera Off`, and displays the initials avatar. | Local video stream paused cleanly and the tile switched to the fallback avatar view. | Pass |
+| **Participant Disconnect / Room Limit** | Leaving the call triggers `peer-left`, removes the participant's tile, and decrements the counter (or rejects a 6th peer with `Room Full (5/5)`). | Peer cleanup executed cleanly without disrupting remaining active connections. | Pass |
+
+### 5.3 Live Call Screenshots
+
+#### 1. Full 5-Member Mesh Call (`5 / 5`)
+![5-Member Live Call](live_5participants.png)
+All five team members connected in the responsive flex grid with live video feeds and the participant counter confirming `Active Participants: 5 / 5`.
+
+#### 2. Microphone Muted State
+![Muted Microphone](mic_out.png)
+Verification of the `ui.js` audio track toggle switching the microphone control to `Mic Off` during an active session.
+
+#### 3. Camera-Off Avatar State
+![Camera-Off Avatar](camera_out.png)
+Verification of the `ui.js` video track toggle switching the control to `Camera Off` and displaying the `.camera-off` avatar fallback.
+
+#### 4. Participant Disconnect / Room Capacity Verification
+![Participant Disconnect or Room Full](peer-left.png)
+Verification of clean peer teardown and participant counter update upon disconnect (or `Room Full (5/5)` enforcement).
 
 ## Acknowledgment
 
