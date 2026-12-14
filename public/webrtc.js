@@ -55,11 +55,15 @@ function getOrCreateTile(id, label) {
     video.playsInline = true;
     if (id === "local") video.muted = true;
 
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = label.charAt(0).toUpperCase();
+
     const name = document.createElement("span");
     name.className = "tile-label";
     name.textContent = label;
 
-    tile.append(video, name);
+    tile.append(video, avatar, name);
     videosEl.appendChild(tile);
     updateCounter();
   }

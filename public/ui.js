@@ -3,8 +3,8 @@
   const micBtn = document.getElementById("mic-btn");
   const camBtn = document.getElementById("cam-btn");
   const themeBtn = document.getElementById("theme-btn");
-  const local = document.getElementById("local");
-  const localTile = document.getElementById("local-tile");
+  const getLocal = () => document.querySelector("#tile-local video") || document.getElementById("local");
+  const getLocalTile = () => document.getElementById("tile-local") || document.getElementById("local-tile");
   const counter = document.getElementById("participant-count");
   const videosBox = document.getElementById("videos");
 
@@ -29,7 +29,8 @@
 
   // Get active media tracks
   function getTracks(type) {
-    const media = local.srcObject;
+    const local = getLocal();
+    const media = (local && local.srcObject) || (window.getLocalStream && window.getLocalStream());
     if (!media) return [];
     return media.getTracks().filter(track =>
       track.kind === type && track.readyState === "live"
@@ -71,7 +72,7 @@
     html += '<i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>';
     html += '<div class="rec">Live</div>';
     if (!tile.querySelector(".name")) html += '<div class="name"></div>';
-    if (tile.id === "local-tile") html += '<div class="muted-ic">Mic cut</div>';
+    if (tile.id === "tile-local" || tile.id === "local-tile") html += '<div class="muted-ic">Mic cut</div>';
     tile.insertAdjacentHTML("beforeend", html);
   }
 
@@ -80,7 +81,7 @@
     tiles.forEach((tile, i) => {
       decorate(tile);
       const nameEl = tile.querySelector(".name");
-      const isLocal = tile.id === "local-tile";
+      const isLocal = tile.id === "tile-local" || tile.id === "local-tile";
       // keep a custom name if webrtc.js set one via data-name
       nameEl.textContent = tile.dataset.name ||
         ("Survivor 0" + (i + 1) + (isLocal ? " (You)" : ""));
@@ -102,8 +103,11 @@
     setButton(micBtn, "mic", micOn || audio.length === 0);
     setButton(camBtn, "cam", camOn || video.length === 0);
 
-    localTile.classList.toggle("camera-off", video.length > 0 && !camOn);
-    localTile.classList.toggle("mic-off", audio.length > 0 && !micOn);
+    const localTile = getLocalTile();
+    if (localTile) {
+      localTile.classList.toggle("camera-off", video.length > 0 && !camOn);
+      localTile.classList.toggle("mic-off", audio.length > 0 && !micOn);
+    }
 
     refreshTiles();
 
